@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: rocketmq-learn
+
+rocketmq:
+  producer:
+    sync:
+      groupName: sync_producer_group
+      namesrvAdrr: localhost:9876
+  consumer:
+    normal:
+      groupName: consumer_group
+      namesrvAdrr: localhost:9876
+      topics: test_topic
+        subExpression: *
