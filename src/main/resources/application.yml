@@ -7,9 +7,14 @@ rocketmq:
     sync:
       groupName: sync_producer_group
       namesrvAdrr: localhost:9876
+      maxMessageSize: 4096
+      sendMsgTimeout: 3000
+      retryTimesWhenSendFailed: 2
   consumer:
     normal:
       groupName: consumer_group
       namesrvAdrr: localhost:9876
       topics: test_topic
-        subExpression: *
+      consumeThreadMin: 20
+      consumeThreadMax: 64
+      consumeMessageBatchMaxSize: 1
