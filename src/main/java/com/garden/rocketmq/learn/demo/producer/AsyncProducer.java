@@ -22,7 +22,7 @@ public class AsyncProducer {
 
     public static void main(String[] args) throws MQClientException, UnsupportedEncodingException, RemotingException, InterruptedException, MQBrokerException {
         //实例化消息生产者Producer
-        DefaultMQProducer producer = new DefaultMQProducer("sync_producer_group");
+        DefaultMQProducer producer = new DefaultMQProducer("async_producer_group");
         //设置NameServer的地址，Producer启动后通过NameServer获取目标Topic的路由信息
         producer.setNamesrvAddr("localhost:9876");
         //设置发送失败后消息重试发送次数，默认为2，可能会造成发送重复，由开发者根据使用场景自定义设置

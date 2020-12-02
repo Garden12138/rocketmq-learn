@@ -10,6 +10,10 @@ rocketmq:
       maxMessageSize: 4096
       sendMsgTimeout: 3000
       retryTimesWhenSendFailed: 2
+    async:
+      groupName: async_producer_group
+      namesrvAdrr: localhost:9876
+      retryTimesWhenSendFailed: 0
   consumer:
     normal:
       groupName: consumer_group
