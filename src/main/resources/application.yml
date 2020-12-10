@@ -17,6 +17,9 @@ rocketmq:
     oneway:
       groupName: oneway_producer_group
       namesrvAdrr: localhost:9876
+    batch:
+      groupName: batch_producer_group
+      namesrvAdrr: localhost:9876
   consumer:
     normal:
       groupName: consumer_group

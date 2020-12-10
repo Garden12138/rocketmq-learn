@@ -1,5 +1,7 @@
 package com.garden.rocketmq.learn.samples.test;
 
+import com.garden.rocketmq.learn.demo.producer.BatchProducer;
+import com.garden.rocketmq.learn.samples.utils.BatchMessageSplitter;
 import org.apache.rocketmq.client.exception.MQBrokerException;
 import org.apache.rocketmq.client.exception.MQClientException;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 测试控制器 用于测试生产者的消息发送以及对应消费者的消息消费
@@ -36,6 +40,9 @@ public class TestController {
 
     @Autowired
     private DefaultMQProducer onewayProducer;
+
+    @Autowired
+    private DefaultMQProducer batchProducer;
 
 
     /**
@@ -97,7 +104,8 @@ public class TestController {
 
     /**
      *
-     * @return 单向生产者向普通消费者发送消息
+     * 单向生产者向普通消费者发送消息
+     * @return
      * @throws UnsupportedEncodingException
      * @throws RemotingException
      * @throws MQClientException
@@ -110,6 +118,52 @@ public class TestController {
             //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
             Message message = new Message("test_topic","oneway_producer_tag","oneway_producer_key." + i,("OnewayProducer Msg." + i).getBytes(RemotingHelper.DEFAULT_CHARSET));
             onewayProducer.sendOneway(message);
+        }
+        return "SUCCESS";
+    }
+
+    /**
+     * 批量生产者向普通消费者发送消息
+     * @return
+     * @throws UnsupportedEncodingException
+     * @throws InterruptedException
+     * @throws RemotingException
+     * @throws MQClientException
+     * @throws MQBrokerException
+     */
+    @GetMapping("/batchProducer/normalConsumer")
+    public String testBatchProducerAndNormalConsumer() throws UnsupportedEncodingException, InterruptedException, RemotingException, MQClientException, MQBrokerException {
+        //发送消息
+        //已知批量消息大小不超过4m
+        List<Message> lessThan4mMsgList = new ArrayList<>();
+        lessThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.1"
+                ,"BatchProducer Msg.1".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        lessThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.2"
+                ,"BatchProducer Msg.2".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        lessThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.3"
+                ,"BatchProducer Msg.3".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        SendResult lessThan4mMsgListSendResult = batchProducer.send(lessThan4mMsgList);
+        LOGGER.info("testBatchProducerAndNormalConsumer... lessThan4mMsgListSendResult={}", lessThan4mMsgListSendResult);
+        //未知批量消息大小是否超过4m
+        List<Message> greaterThan4mMsgList = new ArrayList<>();
+        greaterThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.4"
+                ,"BatchProducer Msg.4".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        greaterThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.5"
+                ,"BatchProducer Msg.5".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        greaterThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.6"
+                ,"BatchProducer Msg.6".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        greaterThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.7"
+                ,"BatchProducer Msg.7".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        greaterThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.8"
+                ,"BatchProducer Msg.8".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        greaterThan4mMsgList.add(new Message("test_topic","batch_producer_tag","batch_producer_key.9"
+                ,"BatchProducer Msg.9".getBytes(RemotingHelper.DEFAULT_CHARSET)));
+        //自定义消息分割器，使用消息分割器发送批量消息，保证批量消息大小不超过4m
+        BatchMessageSplitter batchMessageSplitter = new BatchMessageSplitter(greaterThan4mMsgList);
+        while (batchMessageSplitter.hasNext()) {
+            List<Message> messages = batchMessageSplitter.next();
+            SendResult greaterThan4mMsgListSendResult = batchProducer.send(messages);
+            LOGGER.info("testBatchProducerAndNormalConsumer... greaterThan4mMsgListSendResult={}", greaterThan4mMsgListSendResult);
         }
         return "SUCCESS";
     }
