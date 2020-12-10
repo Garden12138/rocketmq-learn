@@ -34,6 +34,9 @@ public class TestController {
     @Autowired
     private DefaultMQProducer asyncProducer;
 
+    @Autowired
+    private DefaultMQProducer onewayProducer;
+
 
     /**
      * 同步生产者向普通消费者发送消息
@@ -88,6 +91,25 @@ public class TestController {
                     e.printStackTrace();
                 }
             });
+        }
+        return "SUCCESS";
+    }
+
+    /**
+     *
+     * @return 单向生产者向普通消费者发送消息
+     * @throws UnsupportedEncodingException
+     * @throws RemotingException
+     * @throws MQClientException
+     * @throws InterruptedException
+     */
+    @GetMapping("/onewayProducer/normalConsumer")
+    public String testOnewayProducerAndNormalConsumer() throws UnsupportedEncodingException, RemotingException, MQClientException, InterruptedException {
+        //发送消息
+        for (int i = 0; i < 15; i++){
+            //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+            Message message = new Message("test_topic","oneway_producer_tag","oneway_producer_key." + i,("OnewayProducer Msg." + i).getBytes(RemotingHelper.DEFAULT_CHARSET));
+            onewayProducer.sendOneway(message);
         }
         return "SUCCESS";
     }

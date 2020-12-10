@@ -14,6 +14,9 @@ rocketmq:
       groupName: async_producer_group
       namesrvAdrr: localhost:9876
       retryTimesWhenSendFailed: 0
+    oneway:
+      groupName: oneway_producer_group
+      namesrvAdrr: localhost:9876
   consumer:
     normal:
       groupName: consumer_group
