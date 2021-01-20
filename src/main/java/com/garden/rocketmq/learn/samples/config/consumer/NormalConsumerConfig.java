@@ -1,5 +1,6 @@
 package com.garden.rocketmq.learn.samples.config.consumer;
 
+import com.garden.rocketmq.learn.samples.config.condition.NormalConsumerCondition;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.apache.rocketmq.client.consumer.listener.ConsumeConcurrentlyContext;
 import org.apache.rocketmq.client.consumer.listener.ConsumeConcurrentlyStatus;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
@@ -40,7 +42,7 @@ public class NormalConsumerConfig {
     private Integer consumeMessageBatchMaxSize;
 
     @Bean(name = "normalConsumer")
-    @ConditionalOnMissingBean
+    @Conditional(NormalConsumerCondition.class)
     public DefaultMQPushConsumer normalConsumer() throws RuntimeException{
 
         //构建普通实时消费者，设置属性

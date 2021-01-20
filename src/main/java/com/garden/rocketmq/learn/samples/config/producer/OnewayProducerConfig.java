@@ -27,7 +27,7 @@ public class OnewayProducerConfig {
     @ConditionalOnMissingBean
     public DefaultMQProducer onewayProducer() throws RuntimeException{
 
-        //构建异步生产者对象，设置属性
+        //构建单向生产者对象，设置属性
         DefaultMQProducer defaultMQProducer = new DefaultMQProducer(this.groupName);
         //设置NameServer的地址，Producer启动后通过NameServer获取目标Topic的路由信息
         defaultMQProducer.setNamesrvAddr(this.namesrvAddr);

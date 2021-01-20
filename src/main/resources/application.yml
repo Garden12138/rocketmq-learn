@@ -20,11 +20,23 @@ rocketmq:
     batch:
       groupName: batch_producer_group
       namesrvAdrr: localhost:9876
+    order:
+      groupName: order_producer_group
+      namesrvAdrr: localhost:9876
   consumer:
     normal:
-      groupName: consumer_group
+      groupName: normal_consumer_group
       namesrvAdrr: localhost:9876
       topics: test_topic
       consumeThreadMin: 20
       consumeThreadMax: 64
       consumeMessageBatchMaxSize: 1
+      bean: false
+    order:
+      groupName: order_consumer_group
+      namesrvAdrr: localhost:9876
+      topics: test_topic
+      consumeThreadMin: 20
+      consumeThreadMax: 64
+      consumeMessageBatchMaxSize: 1
+      bean: true

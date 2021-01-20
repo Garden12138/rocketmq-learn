@@ -1,13 +1,17 @@
 package com.garden.rocketmq.learn.samples.test;
 
 import com.garden.rocketmq.learn.demo.producer.BatchProducer;
+import com.garden.rocketmq.learn.samples.message.Order;
 import com.garden.rocketmq.learn.samples.utils.BatchMessageSplitter;
+import com.garden.rocketmq.learn.samples.utils.OrderFactory;
 import org.apache.rocketmq.client.exception.MQBrokerException;
 import org.apache.rocketmq.client.exception.MQClientException;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
+import org.apache.rocketmq.client.producer.MessageQueueSelector;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.common.message.Message;
+import org.apache.rocketmq.common.message.MessageQueue;
 import org.apache.rocketmq.remoting.common.RemotingHelper;
 import org.apache.rocketmq.remoting.exception.RemotingException;
 import org.slf4j.Logger;
@@ -43,6 +47,9 @@ public class TestController {
 
     @Autowired
     private DefaultMQProducer batchProducer;
+
+    @Autowired
+    private DefaultMQProducer orderProducer;
 
 
     /**
@@ -164,6 +171,41 @@ public class TestController {
             List<Message> messages = batchMessageSplitter.next();
             SendResult greaterThan4mMsgListSendResult = batchProducer.send(messages);
             LOGGER.info("testBatchProducerAndNormalConsumer... greaterThan4mMsgListSendResult={}", greaterThan4mMsgListSendResult);
+        }
+        return "SUCCESS";
+    }
+
+
+    /**
+     * 批量生产者向普通消费者发送消息
+     * @return
+     * @throws UnsupportedEncodingException
+     * @throws InterruptedException
+     * @throws RemotingException
+     * @throws MQClientException
+     * @throws MQBrokerException
+     */
+    @GetMapping("/orderProducer/orderConsumer")
+    public String testOrderProducerAndNormalConsumer() throws UnsupportedEncodingException, InterruptedException, RemotingException, MQClientException, MQBrokerException {
+        //发送消息【模拟有序订单消息场景】
+        //构建订单消息列表
+        List<Order> orderList = OrderFactory.buildTestOrders();
+        for (int i = 0; i < orderList.size(); i++) {
+            //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+            Message message = new Message("test_topic","order_producer_tag"
+                    ,"order_producer_key." + orderList.get(i).getId()
+                    ,("OrderProducer Msg." + orderList.get(i).toString()).getBytes(RemotingHelper.DEFAULT_CHARSET));
+            SendResult sendResult = orderProducer.send(message, new MessageQueueSelector() {
+                //设置消息队列选择策略
+                @Override
+                public MessageQueue select(List<MessageQueue> list, Message message, Object o) {
+                    //根据订单id选择消息队列
+                    Long orderId = (Long) o;
+                    long index = orderId % list.size();
+                    return list.get((int)index);
+                }
+            },orderList.get(i).getId());
+            LOGGER.info("testOrderProducerAndNormalConsumer... sendResult={}，order={}", sendResult,orderList.get(i).toString());
         }
         return "SUCCESS";
     }
