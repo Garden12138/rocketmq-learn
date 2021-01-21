@@ -61,7 +61,7 @@ public class FilterProducer {
         Message msg2 = new Message("test_topic","filter_producer_tag"
                 ,"filter_producer_key." + 2, ("FilterProducer Msg " + 2).getBytes(RemotingHelper.DEFAULT_CHARSET));
         //设置消息属性
-        msg1.putUserProperty("property","2");
+        msg2.putUserProperty("property","2");
         //发送消息至Broker
         SendResult sendResult2 = producer.send(msg2);
         //通过发送结果查看是否发送成功

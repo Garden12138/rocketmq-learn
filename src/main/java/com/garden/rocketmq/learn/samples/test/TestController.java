@@ -51,6 +51,9 @@ public class TestController {
     @Autowired
     private DefaultMQProducer orderProducer;
 
+    @Autowired
+    private DefaultMQProducer filterProducer;
+
 
     /**
      * 同步生产者向普通消费者发送消息
@@ -207,6 +210,54 @@ public class TestController {
             },orderList.get(i).getId());
             LOGGER.info("testOrderProducerAndNormalConsumer... sendResult={}，order={}", sendResult,orderList.get(i).toString());
         }
+        return "SUCCESS";
+    }
+
+    @GetMapping("/filterProducer/filterConsumer")
+    public String testFilterProducerAndFilterConsumer() throws UnsupportedEncodingException, InterruptedException, RemotingException, MQClientException, MQBrokerException {
+        //发送含tag消息
+        //tag_a
+        for (int i = 0; i < 5; i++){
+            //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+            Message msg = new Message("test_topic","filter_producer_tag_a"
+                    ,"filter_producer_key_a." + i, ("FilterProducer Msg a." + i).getBytes(RemotingHelper.DEFAULT_CHARSET));
+            //发送消息至Broker
+            SendResult sendResult = filterProducer.send(msg);
+            //通过发送结果查看是否发送成功
+            LOGGER.info("{}",sendResult);
+        }
+        //tag_b
+        for (int i = 0; i < 5; i++){
+            //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+            Message msg = new Message("test_topic","filter_producer_tag_b"
+                    ,"filter_producer_key_b." + i, ("FilterProducer Msg b." + i).getBytes(RemotingHelper.DEFAULT_CHARSET));
+            //发送消息至Broker
+            SendResult sendResult = filterProducer.send(msg);
+            //通过发送结果查看是否发送成功
+            LOGGER.info("{}",sendResult);
+        }
+
+        //发送含消息属性消息
+        //property = 1
+        //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+        Message msg1 = new Message("test_topic","filter_producer_tag"
+                ,"filter_producer_key." + 1, ("FilterProducer Msg " + 1).getBytes(RemotingHelper.DEFAULT_CHARSET));
+        //设置消息属性
+        msg1.putUserProperty("property","1");
+        //发送消息至Broker
+        SendResult sendResult1 = filterProducer.send(msg1);
+        //通过发送结果查看是否发送成功
+        LOGGER.info("{}",sendResult1);
+        //property = 2
+        //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+        Message msg2 = new Message("test_topic","filter_producer_tag"
+                ,"filter_producer_key." + 2, ("FilterProducer Msg " + 2).getBytes(RemotingHelper.DEFAULT_CHARSET));
+        //设置消息属性
+        msg2.putUserProperty("property","2");
+        //发送消息至Broker
+        SendResult sendResult2 = filterProducer.send(msg2);
+        //通过发送结果查看是否发送成功
+        LOGGER.info("{}",sendResult2);
         return "SUCCESS";
     }
 

@@ -23,6 +23,9 @@ rocketmq:
     order:
       groupName: order_producer_group
       namesrvAdrr: localhost:9876
+    filter:
+      groupName: filter_producer_group
+      namesrvAdrr: localhost:9876
   consumer:
     normal:
       groupName: normal_consumer_group
@@ -39,4 +42,14 @@ rocketmq:
       consumeThreadMin: 20
       consumeThreadMax: 64
       consumeMessageBatchMaxSize: 1
+      bean: false
+    filter:
+      groupName: filter_consumer_group
+      namesrvAdrr: localhost:9876
+      topics: test_topic
+      consumeThreadMin: 20
+      consumeThreadMax: 64
+      consumeMessageBatchMaxSize: 1
+      tags: filter_producer_tag_a
+      sql: property='1'
       bean: true
