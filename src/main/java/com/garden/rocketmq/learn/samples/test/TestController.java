@@ -54,6 +54,9 @@ public class TestController {
     @Autowired
     private DefaultMQProducer filterProducer;
 
+    @Autowired
+    private DefaultMQProducer scheduledProducer;
+
 
     /**
      * 同步生产者向普通消费者发送消息
@@ -180,7 +183,7 @@ public class TestController {
 
 
     /**
-     * 批量生产者向普通消费者发送消息
+     * 顺序生产者向顺序消费者发送消息
      * @return
      * @throws UnsupportedEncodingException
      * @throws InterruptedException
@@ -189,7 +192,7 @@ public class TestController {
      * @throws MQBrokerException
      */
     @GetMapping("/orderProducer/orderConsumer")
-    public String testOrderProducerAndNormalConsumer() throws UnsupportedEncodingException, InterruptedException, RemotingException, MQClientException, MQBrokerException {
+    public String testOrderProducerAndOrderConsumer() throws UnsupportedEncodingException, InterruptedException, RemotingException, MQClientException, MQBrokerException {
         //发送消息【模拟有序订单消息场景】
         //构建订单消息列表
         List<Order> orderList = OrderFactory.buildTestOrders();
@@ -213,6 +216,15 @@ public class TestController {
         return "SUCCESS";
     }
 
+    /**
+     * 过滤生产者向过滤消费者发送消息
+     * @return
+     * @throws UnsupportedEncodingException
+     * @throws InterruptedException
+     * @throws RemotingException
+     * @throws MQClientException
+     * @throws MQBrokerException
+     */
     @GetMapping("/filterProducer/filterConsumer")
     public String testFilterProducerAndFilterConsumer() throws UnsupportedEncodingException, InterruptedException, RemotingException, MQClientException, MQBrokerException {
         //发送含tag消息
@@ -258,6 +270,34 @@ public class TestController {
         SendResult sendResult2 = filterProducer.send(msg2);
         //通过发送结果查看是否发送成功
         LOGGER.info("{}",sendResult2);
+        return "SUCCESS";
+    }
+
+    /**
+     * 延时生产者向延时消费者发送消息
+     * @return
+     * @throws UnsupportedEncodingException
+     * @throws RemotingException
+     * @throws MQClientException
+     * @throws InterruptedException
+     */
+    @GetMapping("/scheduledProducer/scheduledConsumer")
+    public String testScheduledProducerAndScheduledConsumer() throws UnsupportedEncodingException, RemotingException, MQClientException, InterruptedException, MQBrokerException {
+        //发送消息
+        int totalMessagesToSend = 10;
+        for (int i = 0; i < totalMessagesToSend; i++) {
+            //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+            Message message = new Message("test_topic"
+                    ,"scheduled_message_producer_tag"
+                    ,"scheduled_message_producer_key." + i
+                    ,("Scheduled Msg." + i).getBytes(RemotingHelper.DEFAULT_CHARSET));
+            //设置消息延时等级[延时时间指的消息发送时间与消息存储时间的间隔] 3 -> 10s
+            message.setDelayTimeLevel(3);
+            //发送
+            SendResult sendResult = scheduledProducer.send(message);
+            //通过发送结果查看是否发送成功
+            LOGGER.info("{}，{}",System.currentTimeMillis(),sendResult);
+        }
         return "SUCCESS";
     }
 
