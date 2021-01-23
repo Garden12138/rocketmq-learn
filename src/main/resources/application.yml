@@ -29,6 +29,9 @@ rocketmq:
     scheduled:
       groupName: scheduled_producer_group
       namesrvAdrr: localhost:9876
+    transaction:
+      groupName: transaction_producer_group
+      namesrvAdrr: localhost:9876
   consumer:
     normal:
       groupName: normal_consumer_group

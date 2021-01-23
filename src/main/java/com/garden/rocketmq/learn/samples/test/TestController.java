@@ -57,6 +57,9 @@ public class TestController {
     @Autowired
     private DefaultMQProducer scheduledProducer;
 
+    @Autowired
+    private DefaultMQProducer transactionProducer;
+
 
     /**
      * 同步生产者向普通消费者发送消息
@@ -295,6 +298,27 @@ public class TestController {
             message.setDelayTimeLevel(3);
             //发送
             SendResult sendResult = scheduledProducer.send(message);
+            //通过发送结果查看是否发送成功
+            LOGGER.info("{}，{}",System.currentTimeMillis(),sendResult);
+        }
+        return "SUCCESS";
+    }
+
+    /**
+     * 事务生产者向普通消费者发送消息
+     * @return
+     * @throws UnsupportedEncodingException
+     * @throws MQClientException
+     */
+    @GetMapping("/testTransactionProducer/normalConsumer")
+    public String testTransactionProducerAndNormalConsumer() throws UnsupportedEncodingException, MQClientException {
+        //发送消息
+        for (int i = 0; i < 10; i++){
+            //创建消息，指定主题Topic，标签Tag，业务标识Key，消息体MsgBody [Tag可用于消息过滤，Key可用于消息查询]
+            Message msg = new Message("test_topic","transaction_producer_tag"
+                    ,"transaction_producer_key." + i, ("TransactionProducer Msg." + i).getBytes(RemotingHelper.DEFAULT_CHARSET));
+            //发送消息至Broker
+            SendResult sendResult = transactionProducer.sendMessageInTransaction(msg,null);
             //通过发送结果查看是否发送成功
             LOGGER.info("{}，{}",System.currentTimeMillis(),sendResult);
         }
