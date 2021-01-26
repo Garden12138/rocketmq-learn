@@ -1,15 +1,11 @@
 package com.garden.rocketmq.learn.samples.test;
 
-import com.garden.rocketmq.learn.demo.producer.BatchProducer;
 import com.garden.rocketmq.learn.samples.message.Order;
 import com.garden.rocketmq.learn.samples.utils.BatchMessageSplitter;
 import com.garden.rocketmq.learn.samples.utils.OrderFactory;
 import org.apache.rocketmq.client.exception.MQBrokerException;
 import org.apache.rocketmq.client.exception.MQClientException;
-import org.apache.rocketmq.client.producer.DefaultMQProducer;
-import org.apache.rocketmq.client.producer.MessageQueueSelector;
-import org.apache.rocketmq.client.producer.SendCallback;
-import org.apache.rocketmq.client.producer.SendResult;
+import org.apache.rocketmq.client.producer.*;
 import org.apache.rocketmq.common.message.Message;
 import org.apache.rocketmq.common.message.MessageQueue;
 import org.apache.rocketmq.remoting.common.RemotingHelper;
@@ -17,10 +13,10 @@ import org.apache.rocketmq.remoting.exception.RemotingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +54,8 @@ public class TestController {
     private DefaultMQProducer scheduledProducer;
 
     @Autowired
-    private DefaultMQProducer transactionProducer;
+    @Qualifier("transactionProducer")
+    private TransactionMQProducer transactionProducer;
 
 
     /**

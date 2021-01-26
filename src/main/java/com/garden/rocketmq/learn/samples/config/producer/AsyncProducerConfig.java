@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 /**
  * 异步生产者配置类 用于配置异步生产者Bean
@@ -27,6 +28,7 @@ public class AsyncProducerConfig {
 
     @Bean(name = "asyncProducer")
     @ConditionalOnMissingBean
+    @Primary
     public DefaultMQProducer asyncProducer() throws RuntimeException{
 
         //构建异步生产者对象，设置属性

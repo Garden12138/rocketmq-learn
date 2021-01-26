@@ -32,7 +32,7 @@ public class TransactionProducerConfig {
 
     @Bean(name = "transactionProducer")
     @ConditionalOnMissingBean
-    public DefaultMQProducer transactionProducer() throws RuntimeException {
+    public TransactionMQProducer transactionProducer() throws RuntimeException {
 
         //构建事务生产者对象，设置属性
         TransactionMQProducer transactionMQProducer = new TransactionMQProducer(this.groupName);

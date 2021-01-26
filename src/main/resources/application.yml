@@ -40,7 +40,7 @@ rocketmq:
       consumeThreadMin: 20
       consumeThreadMax: 64
       consumeMessageBatchMaxSize: 1
-      bean: false
+      bean: true
     order:
       groupName: order_consumer_group
       namesrvAdrr: localhost:9876
@@ -66,4 +66,4 @@ rocketmq:
       consumeThreadMin: 20
       consumeThreadMax: 64
       consumeMessageBatchMaxSize: 1
-      bean: true
+      bean: false
